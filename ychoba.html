@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Электронное расписание — учебные занятия</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --navy: #0b132b;
+  --gold: #d4af37;
+  --gold-light: #f5e6b3;
+  --gold-dark: #b38f24;
+  --bg: #f3f5fa;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --teal: #2a7f8f;
+  --shadow: 0 10px 30px rgba(11, 19, 43, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { max-width: 100%; overflow-x: hidden; }
+body { font-family: 'Inter', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+.screen { display: none; }
+.screen.active { display: flex; }
+
+/* LOGIN */
+#screen-login {
+  min-height: 100vh; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 15% 20%, #1e2954 0%, #0b132b 55%, #050914 100%);
+  position: relative; padding: 20px;
+}
+#screen-login::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(212,175,55,0.05) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(212,175,55,0.05) 1px, transparent 1px);
+  background-size: 44px 44px; pointer-events: none;
+}
+.login-wrapper {
+  position: relative; z-index: 2; display: grid; grid-template-columns: 1.1fr 0.9fr;
+  max-width: 960px; width: 100%; background: rgba(15, 23, 48, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 24px; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.55); backdrop-filter: blur(14px);
+}
+.login-brand {
+  padding: 44px 40px; background: linear-gradient(160deg, rgba(212,175,55,0.14), rgba(11,19,43,0.2));
+  border-right: 1px solid rgba(212,175,55,0.2); color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+}
+.brand-badge {
+  display: inline-flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: 1.4px;
+  text-transform: uppercase; color: var(--gold-light); border: 1px solid rgba(212,175,55,0.4);
+  padding: 7px 14px; border-radius: 999px; width: fit-content;
+}
+.login-brand h1 { font-family: 'Playfair Display', serif; font-size: 34px; line-height: 1.2; margin: 24px 0 14px; color: #fff; }
+.login-brand h1 span { color: var(--gold); }
+.login-brand p { color: #cbd5e1; font-size: 14px; line-height: 1.65; }
+.brand-footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 12px; color: #94a3b8; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.login-form-side { padding: 44px 38px; background: #ffffff; display: flex; flex-direction: column; justify-content: center; }
+.login-form-side h2 { font-size: 23px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+.login-form-side .sub { font-size: 13.5px; color: var(--muted); margin-bottom: 20px; }
+.role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.role-tab { border: 1.5px solid var(--border); background: #f8fafc; border-radius: 12px; padding: 12px 8px; cursor: pointer; text-align: center; transition: 0.2s; font-family: inherit; }
+.role-tab i { display: block; font-size: 18px; margin-bottom: 5px; color: var(--muted); }
+.role-tab strong { display: block; font-size: 13px; color: var(--navy); }
+.role-tab small { font-size: 11px; color: var(--muted); display: block; margin-top: 3px; }
+.role-tab.active { border-color: var(--gold-dark); background: #fffbeb; box-shadow: 0 4px 12px rgba(212,175,55,0.18); }
+.role-tab.active i { color: var(--gold-dark); }
+.field { margin-bottom: 13px; }
+.field label { display: block; font-size: 12.5px; font-weight: 600; color: #475569; margin-bottom: 5px; }
+.field input { width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; background: #fff; }
+.field input:focus { outline: none; border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(212,175,55,0.18); }
+.btn-login { width: 100%; padding: 13px; margin-top: 8px; background: linear-gradient(135deg, var(--navy), #1e3a8a); color: #fff; border: none; border-radius: 11px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.2s; }
+.btn-login:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,0.28); }
+.demo-box { margin-top: 16px; padding: 11px 13px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; font-size: 12px; color: #475569; line-height: 1.5; }
+.demo-box b { color: var(--navy); }
+
+/* APP SHELL */
+#screen-app { min-height: 100vh; width: 100%; }
+.sidebar {
+  width: 255px; background: linear-gradient(180deg, #0b132b 0%, #121d3d 100%);
+  color: #fff; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 20;
+  border-right: 1px solid rgba(212,175,55,0.22);
+}
+.sidebar-brand { padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+.sidebar-logo { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0; }
+.sidebar-brand h3 { font-size: 14px; font-weight: 700; line-height: 1.2; }
+.sidebar-brand span { font-size: 10.5px; color: var(--gold-light); display: block; margin-top: 2px; }
+.sidebar-nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+.nav-section { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; color: #64748b; padding: 12px 12px 6px; font-weight: 700; }
+.nav-item {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+  background: transparent; border: none; color: #cbd5e1; font-size: 13px; font-weight: 500; cursor: pointer;
+  font-family: inherit; transition: 0.18s; margin-bottom: 2px; text-align: left;
+}
+.nav-item i { width: 18px; text-align: center; font-size: 14px; }
+.nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.nav-item.active { background: linear-gradient(90deg, rgba(212,175,55,0.22), rgba(212,175,55,0.06)); color: var(--gold-light); border-left: 3px solid var(--gold); font-weight: 600; }
+.sidebar-user { padding: 12px 14px; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.18); }
+.user-info { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: var(--navy); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+.user-name { font-size: 12.5px; font-weight: 700; color: #fff; line-height: 1.2; }
+.user-role { font-size: 11px; color: var(--gold-light); }
+.btn-logout { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); color: #e2e8f0; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.btn-logout:hover { background: rgba(220,38,38,0.25); border-color: rgba(220,38,38,0.5); color: #fff; }
+
+.app-main { margin-left: 255px; flex: 1; min-width: 0; max-width: calc(100% - 255px); }
+.topbar { height: 64px; background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+.topbar h1 { font-size: 18px; font-weight: 800; color: var(--navy); }
+.topbar-meta { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+.role-pill { padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #dcfce7; color: #15803d; }
+.role-pill.student { background: #fef3c7; color: #92400e; }
+.content { padding: 20px 24px 44px; max-width: 1280px; }
+
+/* WEEKLY TIMETABLE */
+.schedule-card {
+  background: #fff; border-radius: 16px; box-shadow: var(--shadow); border: 1px solid rgba(226,232,240,0.9);
+  padding: 20px 22px; margin-bottom: 18px; max-width: 100%; overflow-x: hidden;
+}
+.schedule-top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+}
+.schedule-top-title { min-width: 0; }
+.schedule-top-title h2 { font-size: 18px; font-weight: 800; color: var(--navy); }
+.schedule-top-title p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.schedule-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
+.schedule-controls select {
+  padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12.5px; font-family: inherit; background: #f8fafc;
+  max-width: 230px; text-overflow: ellipsis;
+}
+.control-label { font-size: 11.5px; font-weight: 700; color: #475569; }
+.schedule-checks { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #475569; white-space: nowrap; }
+.schedule-checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+
+.weeks-row-label { font-size: 11.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+.weeks-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.wk-btn {
+  min-width: 30px; height: 26px; border-radius: 7px; border: none; font-size: 11.5px; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: 0.15s; padding: 0 6px;
+  background: #e2e8f0; color: #334155;
+}
+.wk-btn:hover { transform: translateY(-1px); }
+.wk-btn.c1 { background: #fef3c7; color: #92400e; }
+.wk-btn.c2 { background: #dcfce7; color: #166534; }
+.wk-btn.c3 { background: #fee2e2; color: #991b1b; }
+.wk-btn.c4 { background: #d1fae5; color: #065f46; }
+.wk-btn.active { background: linear-gradient(135deg, #1e3a8a, #0f172a); color: #fff; box-shadow: 0 4px 10px rgba(15,23,42,0.25); }
+
+.week-range-line {
+  text-align: center; font-size: 13px; font-weight: 600; color: #334155;
+  background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; margin-bottom: 16px;
+  width: 100%; white-space: normal;
+}
+
+.days-list { display: flex; flex-direction: column; gap: 12px; }
+.day-block { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff; }
+.day-block.today-block { border-color: var(--gold-dark); box-shadow: 0 0 0 2px rgba(212,175,55,0.2); }
+.day-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 9px 14px;
+  background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+}
+.day-head-left { display: flex; align-items: center; gap: 10px; }
+.day-name { font-size: 14px; font-weight: 800; color: var(--navy); }
+.day-date { font-size: 12px; font-weight: 600; color: var(--muted); }
+.day-today-badge { background: var(--gold); color: var(--navy); font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; }
+.day-empty { padding: 12px 16px; font-size: 13px; font-weight: 600; color: #64748b; }
+
+.pairs-table { width: 100%; border-collapse: collapse; }
+.pairs-table tr { border-bottom: 1px solid #eef2f6; }
+.pairs-table tr:last-child { border-bottom: none; }
+.pairs-table td { padding: 9px 12px; vertical-align: middle; font-size: 13px; }
+.pair-col {
+  width: 74px; border-right: 1px solid #eef2f6; background: #fcfdff;
+  font-weight: 700; color: var(--navy); text-align: center;
+}
+.pair-col small { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+.pair-subject-col { padding-left: 14px !important; }
+.subject-title { font-size: 13.5px; font-weight: 700; color: var(--teal); text-decoration: underline; cursor: pointer; }
+.subject-title:hover { color: #1a4f5c; }
+.room-line { font-size: 12px; color: #64748b; margin-top: 2px; }
+.pair-teacher-col { width: 165px; text-align: right; font-weight: 600; color: #334155; white-space: nowrap; }
+.pair-icon-col { width: 40px; text-align: center; }
+.cal-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 25px; height: 25px;
+  border-radius: 7px; border: 1px solid #bfdbfe; background: #eff6ff; color: #2563eb; font-size: 12px; cursor: pointer;
+}
+.cal-btn:hover { background: #dbeafe; }
+
+/* KPI, panels, forms */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.kpi-card { background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); border: 1px solid rgba(226,232,240,0.9); display: flex; align-items: center; justify-content: space-between; }
+.kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.kpi-value { font-size: 22px; font-weight: 800; color: var(--navy); }
+.kpi-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; background: #eef2ff; color: #1e3a8a; }
+.kpi-icon.gold { background: #fef3c7; color: #b45309; }
+.kpi-icon.green { background: #dcfce7; color: #15803d; }
+.kpi-icon.purple { background: #f3e8ff; color: #6b21a8; }
+.kpi-icon.red { background: #fee2e2; color: #b91c1c; }
+
+.panel { background: #fff; border-radius: 16px; box-shadow: var(--shadow); border: 1px solid rgba(226,232,240,0.9); padding: 18px 20px; margin-bottom: 18px; max-width: 100%; overflow-x: hidden; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.panel-head h2 { font-size: 16px; font-weight: 800; color: var(--navy); }
+
+.today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+.day-hero { background: #fff; border-radius: 14px; box-shadow: var(--shadow); border: 1px solid rgba(226,232,240,0.9); overflow: hidden; }
+.day-hero-head { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; color: #fff; }
+.day-hero.today .day-hero-head { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+.day-hero.tomorrow .day-hero-head { background: linear-gradient(135deg, #0f172a, #334155); }
+.day-hero-head h3 { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.day-hero-head span { font-size: 11.5px; background: rgba(255,255,255,0.2); padding: 3px 9px; border-radius: 999px; }
+.day-hero-body { padding: 12px 16px 16px; }
+.lesson-mini { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 7px; }
+.lesson-mini:last-child { margin-bottom: 0; }
+.lesson-pair { min-width: 62px; text-align: center; font-weight: 800; font-size: 12px; color: var(--navy); background: #fef3c7; border-radius: 7px; padding: 6px 4px; }
+.lesson-info strong { display: block; font-size: 13px; color: var(--navy); }
+.lesson-info span { font-size: 11.5px; color: var(--muted); }
+.lesson-room { margin-left: auto; font-size: 11.5px; font-weight: 700; color: #166534; background: #dcfce7; padding: 5px 8px; border-radius: 7px; white-space: nowrap; }
+.empty-day { text-align: center; color: var(--muted); padding: 14px 8px; font-size: 13px; }
+
+.filter-bar { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; background: #f8fafc; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--border); margin-bottom: 12px; }
+.filter-bar select, .filter-bar input { padding: 8px 11px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; font-family: inherit; background: #fff; }
+.btn { padding: 8px 14px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+.btn-primary { background: linear-gradient(135deg, #1e3a8a, #0f172a); color: #fff; }
+.btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: var(--navy); font-weight: 700; }
+.btn-light { background: #e2e8f0; color: #334155; }
+.btn-danger { background: #fee2e2; color: #b91c1c; }
+.btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 6px; }
+
+.table-wrap { overflow-x: auto; border-radius: 11px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+thead th { background: #f1f5f9; color: #334155; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; border-bottom: 2px solid #cbd5e1; white-space: nowrap; }
+tbody td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+tbody tr:hover { background: #f8fafc; }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+.badge-day { background: #eef2ff; color: #1e3a8a; }
+.badge-pair { background: #fef3c7; color: #92400e; }
+.badge-room { background: #dcfce7; color: #166534; }
+.badge-role { background: #e0e7ff; color: #3730a3; }
+.badge-load { background: #f3e8ff; color: #6b21a8; }
+.badge-week { background: #e0f2fe; color: #0369a1; }
+
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.form-group label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+.form-group input, .form-group select { width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; background: #fff; }
+.alert { padding: 10px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.alert.error { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+.alert.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.hidden { display: none !important; }
+
+@media (max-width: 1000px) { .today-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .login-wrapper { grid-template-columns: 1fr; }
+  .login-brand { display: none; }
+  .sidebar { width: 210px; }
+  .app-main { margin-left: 210px; max-width: calc(100% - 210px); }
+}
+@media (max-width: 680px) {
+  .sidebar { position: static; width: 100%; height: auto; }
+  #screen-app { flex-direction: column; }
+  .app-main { margin-left: 0; max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-wrapper">
+    <div class="login-brand">
+      <div>
+        <div class="brand-badge"><i class="fa-solid fa-calendar-check"></i> Электронный кабинет • учебный процесс</div>
+        <h1>Электронное <span>расписание</span> занятий</h1>
+        <p>Информационная система управления расписанием: недельное расписание, личный кабинет студента и преподавателя, автоматический контроль конфликтов.</p>
+      </div>
+      <div class="brand-footer">
+        <span>Курсовая работа • Хромова Д.Е.</span>
+        <span>ИСП 1-2 2023 БО • 2026</span>
+      </div>
+    </div>
+
+    <div class="login-form-side">
+      <h2>Вход в систему</h2>
+      <p class="sub">Выберите роль и войдите для просмотра расписания</p>
+
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="tabRoleStudent" onclick="selectLoginRole('student')">
+          <i class="fa-solid fa-user-graduate"></i>
+          <strong>Студент</strong>
+          <small>student / student123</small>
+        </button>
+        <button type="button" class="role-tab" id="tabRoleTeacher" onclick="selectLoginRole('teacher')">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          <strong>Преподаватель</strong>
+          <small>teacher / teacher123</small>
+        </button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); doLogin();">
+        <div class="field">
+          <label>Логин</label>
+          <input type="text" id="loginInput" placeholder="Введите логин" value="student">
+        </div>
+        <div class="field">
+          <label>Пароль</label>
+          <input type="password" id="passwordInput" placeholder="Введите пароль" value="student123">
+        </div>
+        <button type="submit" class="btn-login"><i class="fa-solid fa-right-to-bracket"></i> Войти в систему</button>
+      </form>
+
+      <div class="demo-box" id="loginHintBox">
+        <b>Тестовый доступ:</b> студент — <b>student / student123</b>; преподаватель — <b>teacher / teacher123</b>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="screen-app" class="screen">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">ЭР</div>
+      <div>
+        <h3>Расписание занятий</h3>
+        <span>Электронный кабинет</span>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section">Главное</div>
+      <button class="nav-item active" data-tab="schedule" onclick="switchTab('schedule')">
+        <i class="fa-solid fa-calendar-days"></i> Расписание
+      </button>
+      <button class="nav-item" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <i class="fa-solid fa-house"></i> Сегодня / Завтра
+      </button>
+      <button class="nav-item" data-tab="reports" onclick="switchTab('reports')">
+        <i class="fa-solid fa-chart-column"></i> Отчёты
+      </button>
+
+      <div class="nav-section teacher-only">Управление</div>
+      <button class="nav-item teacher-only" data-tab="add" onclick="switchTab('add')">
+        <i class="fa-solid fa-circle-plus"></i> Добавить занятие
+      </button>
+      <button class="nav-item teacher-only" data-tab="groups" onclick="switchTab('groups')">
+        <i class="fa-solid fa-users"></i> Группы
+      </button>
+      <button class="nav-item teacher-only" data-tab="teachers" onclick="switchTab('teachers')">
+        <i class="fa-solid fa-user-tie"></i> Преподаватели
+      </button>
+      <button class="nav-item teacher-only" data-tab="subjects" onclick="switchTab('subjects')">
+        <i class="fa-solid fa-book-open"></i> Дисциплины
+      </button>
+      <button class="nav-item teacher-only" data-tab="rooms" onclick="switchTab('rooms')">
+        <i class="fa-solid fa-door-open"></i> Аудитории
+      </button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">Х</div>
+        <div>
+          <div class="user-name" id="userNameDisplay">Хромова Дарья Егоровна</div>
+          <div class="user-role" id="userRoleDisplay">Студент • ИСП 1-2 2023 БО</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Выход</button>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <h1 id="pageTitle">Расписание</h1>
+      <div class="topbar-meta">
+        <span id="currentDateDisplay"></span>
+        <span class="role-pill student" id="topbarRolePill">Студент</span>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- SCHEDULE -->
+      <section id="tab-schedule">
+        <div class="schedule-card">
+          <div class="schedule-top">
+            <div class="schedule-top-title">
+              <h2>Расписание учебных занятий</h2>
+              <p id="scheduleSubtitle">Группа: ИСП 1-2 2023 БО • Информационные системы и программирование • очная форма</p>
+            </div>
+            <div class="schedule-controls">
+              <div id="etisControlsTeacher" style="display:none; align-items:center; gap:6px;">
+                <span class="control-label">Группа:</span>
+                <select id="viewGroupSelect" onchange="renderWeekTimetable()"></select>
+                <span class="control-label">Преподаватель:</span>
+                <select id="viewTeacherSelect" onchange="renderWeekTimetable()">
+                  <option value="">Все преподаватели</option>
+                </select>
+              </div>
+              <div id="studentViewControls" style="display:flex; align-items:center; gap:6px;">
+                <span class="control-label">Группа:</span>
+                <select id="studentGroupSelect" onchange="renderWeekTimetable()"></select>
+              </div>
+              <div class="schedule-checks">
+                <label><input type="checkbox" id="chkDetailed" onchange="renderWeekTimetable()"> Все пары</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="weeks-row-label">Недели семестра</div>
+          <div class="weeks-strip" id="weeksStrip"></div>
+          <div class="week-range-line" id="weekRangeLine">Неделя 12 • 16.11.2026 — 22.11.2026</div>
+
+          <div class="days-list" id="daysList"></div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div><div class="kpi-label">Группы</div><div class="kpi-value" id="kpiGroups">0</div></div>
+            <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div><div class="kpi-label">Преподаватели</div><div class="kpi-value" id="kpiTeachers">0</div></div>
+            <div class="kpi-icon gold"><i class="fa-solid fa-user-tie"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div><div class="kpi-label">Дисциплины</div><div class="kpi-value" id="kpiSubjects">0</div></div>
+            <div class="kpi-icon purple"><i class="fa-solid fa-book"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div><div class="kpi-label">Аудитории</div><div class="kpi-value" id="kpiRooms">0</div></div>
+            <div class="kpi-icon green"><i class="fa-solid fa-door-open"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div><div class="kpi-label">Занятий на неделе</div><div class="kpi-value" id="kpiLessons">0</div></div>
+            <div class="kpi-icon red"><i class="fa-solid fa-calendar-check"></i></div>
+          </div>
+        </div>
+
+        <div class="today-grid">
+          <div class="day-hero today">
+            <div class="day-hero-head">
+              <h3><i class="fa-solid fa-sun"></i> Сегодня</h3>
+              <span id="todayDayLabel">—</span>
+            </div>
+            <div class="day-hero-body" id="todayBox"></div>
+          </div>
+          <div class="day-hero tomorrow">
+            <div class="day-hero-head">
+              <h3><i class="fa-solid fa-cloud-sun"></i> Завтра</h3>
+              <span id="tomorrowDayLabel">—</span>
+            </div>
+            <div class="day-hero-body" id="tomorrowBox"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Список занятий</h2>
+            <span id="scheduleCountLabel" style="font-size:12.5px;color:var(--muted);"></span>
+          </div>
+          <div class="filter-bar">
+            <select id="filterGroup" onchange="renderScheduleList()"><option value="">Все группы</option></select>
+            <select id="filterTeacher" onchange="renderScheduleList()"><option value="">Все преподаватели</option></select>
+            <select id="filterDay" onchange="renderScheduleList()">
+              <option value="">Все дни</option>
+              <option value="1">Понедельник</option><option value="2">Вторник</option>
+              <option value="3">Среда</option><option value="4">Четверг</option>
+              <option value="5">Пятница</option><option value="6">Суббота</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="renderScheduleList()">Применить</button>
+          </div>
+          <div id="scheduleAlert"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Неделя</th><th>День</th><th>Пара</th><th>Время</th><th>Группа</th><th>Дисциплина</th><th>Преподаватель</th><th>Аудитория</th><th class="teacher-only">Действие</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADD -->
+      <section id="tab-add" class="hidden">
+        <div class="panel">
+          <div class="panel-head"><h2>Добавить занятие в расписание</h2></div>
+          <div id="addAlert"></div>
+          <div class="form-grid">
+            <div class="form-group"><label>Группа</label><select id="addGroup"></select></div>
+            <div class="form-group"><label>Преподаватель</label><select id="addTeacher"></select></div>
+            <div class="form-group"><label>Дисциплина</label><select id="addSubject"></select></div>
+            <div class="form-group"><label>Аудитория</label><select id="addRoom"></select></div>
+            <div class="form-group">
+              <label>День недели</label>
+              <select id="addDay">
+                <option value="1">Понедельник</option><option value="2">Вторник</option>
+                <option value="3">Среда</option><option value="4">Четверг</option>
+                <option value="5">Пятница</option><option value="6">Суббота</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Номер пары</label>
+              <select id="addPair">
+                <option value="1">1 пара (8:30)</option><option value="2">2 пара (10:15)</option>
+                <option value="3">3 пара (12:00)</option><option value="4">4 пара (13:45)</option>
+                <option value="5">5 пара (15:30)</option><option value="6">6 пара (17:15)</option>
+                <option value="7">7 пара (19:00)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Периодичность / неделя</label>
+              <select id="addWeek">
+                <option value="all">Все недели</option>
+                <option value="odd">Нечётные недели (1, 3, 5…)</option>
+                <option value="even">Чётные недели (2, 4, 6…)</option>
+                <option value="1">1 неделя</option>
+                <option value="2">2 неделя</option>
+                <option value="3">3 неделя</option>
+                <option value="4">4 неделя</option>
+                <option value="5">5 неделя</option>
+                <option value="6">6 неделя</option>
+                <option value="7">7 неделя</option>
+                <option value="8">8 неделя</option>
+                <option value="9">9 неделя</option>
+                <option value="10">10 неделя</option>
+                <option value="11">11 неделя</option>
+                <option value="12">12 неделя</option>
+                <option value="13">13 неделя</option>
+                <option value="14">14 неделя</option>
+                <option value="15">15 неделя</option>
+                <option value="16">16 неделя</option>
+                <option value="17">17 неделя</option>
+                <option value="18">18 неделя</option>
+                <option value="19">19 неделя</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-gold" onclick="addLesson()"><i class="fa-solid fa-plus"></i> Добавить в расписание</button>
+        </div>
+      </section>
+
+      <!-- GROUPS -->
+      <section id="tab-groups" class="hidden">
+        <div class="panel">
+          <div class="panel-head"><h2>Учебные группы</h2></div>
+          <div id="groupAlert"></div>
+          <div class="form-grid">
+            <div class="form-group"><label>Название группы (UNIQUE)</label><input type="text" id="gName" placeholder="Например, ИСП-41"></div>
+            <div class="form-group"><label>Курс (1–4)</label><input type="number" id="gCourse" min="1" max="4" value="1"></div>
+            <div class="form-group"><label>Специальность</label><input type="text" id="gSpecialty" value="Информационные системы и программирование"></div>
+          </div>
+          <button class="btn btn-primary" onclick="saveGroup()"><i class="fa-solid fa-save"></i> Добавить группу</button>
+          <div class="table-wrap" style="margin-top:16px;">
+            <table>
+              <thead><tr><th>ID</th><th>Название группы</th><th>Курс</th><th>Специальность</th><th>Действие</th></tr></thead>
+              <tbody id="groupsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEACHERS -->
+      <section id="tab-teachers" class="hidden">
+        <div class="panel">
+          <div class="panel-head"><h2>Преподаватели</h2></div>
+          <div id="teacherAlert"></div>
+          <div class="form-grid">
+            <div class="form-group"><label>Фамилия (NOT NULL)</label><input type="text" id="tLast" placeholder="Фамилия"></div>
+            <div class="form-group"><label>Имя (NOT NULL)</label><input type="text" id="tFirst" placeholder="Имя"></div>
+            <div class="form-group"><label>Отчество</label><input type="text" id="tMiddle" placeholder="Отчество"></div>
+            <div class="form-group"><label>Должность</label><input type="text" id="tPosition" placeholder="Преподаватель"></div>
+            <div class="form-group"><label>Логин преподавателя</label><input type="text" id="tLogin" placeholder="teacher"></div>
+          </div>
+          <button class="btn btn-primary" onclick="saveTeacher()"><i class="fa-solid fa-save"></i> Добавить преподавателя</button>
+          <div class="table-wrap" style="margin-top:16px;">
+            <table>
+              <thead><tr><th>ID</th><th>Фамилия</th><th>Имя</th><th>Отчество</th><th>Должность</th><th>Логин</th><th>Действие</th></tr></thead>
+              <tbody id="teachersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBJECTS -->
+      <section id="tab-subjects" class="hidden">
+        <div class="panel">
+          <div class="panel-head"><h2>Учебные дисциплины</h2></div>
+          <div id="subjectAlert"></div>
+          <div class="form-grid">
+            <div class="form-group"><label>Название дисциплины</label><input type="text" id="sName" placeholder="Например, Время кушать"></div>
+            <div class="form-group"><label>Количество часов</label><input type="number" id="sHours" min="1" value="72"></div>
+          </div>
+          <button class="btn btn-primary" onclick="saveSubject()"><i class="fa-solid fa-save"></i> Добавить дисциплину</button>
+          <div class="table-wrap" style="margin-top:16px;">
+            <table>
+              <thead><tr><th>ID</th><th>Дисциплина</th><th>Часов</th><th>Действие</th></tr></thead>
+              <tbody id="subjectsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROOMS -->
+      <section id="tab-rooms" class="hidden">
+        <div class="panel">
+          <div class="panel-head"><h2>Аудитории</h2></div>
+          <div id="roomAlert"></div>
+          <div class="form-grid">
+            <div class="form-group"><label>Номер аудитории (UNIQUE)</label><input type="text" id="rNumber" placeholder="Например, 105"></div>
+            <div class="form-group"><label>Вместимость (чел.)</label><input type="number" id="rCapacity" min="1" value="25"></div>
+            <div class="form-group">
+              <label>Тип аудитории</label>
+              <select id="rType">
+                <option>Лекционная</option><option>Лабораторная</option>
+                <option>Компьютерный класс</option><option>Семинарская</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveRoom()"><i class="fa-solid fa-save"></i> Добавить аудиторию</button>
+          <div class="table-wrap" style="margin-top:16px;">
+            <table>
+              <thead><tr><th>ID</th><th>Номер</th><th>Вместимость</th><th>Тип</th><th>Действие</th></tr></thead>
+              <tbody id="roomsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="tab-reports" class="hidden">
+        <div class="panel">
+          <div class="panel-head"><h2>Нагрузка преподавателей</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Преподаватель</th><th>Должность</th><th>Записей в расписании</th><th>Нагрузка</th></tr></thead>
+              <tbody id="reportLoadBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Занятия по дням недели (выбранная неделя)</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Группа</th><th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th><th>Сб</th><th>Итого</th></tr></thead>
+              <tbody id="reportCrossBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Занятость аудиторий</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Аудитория</th><th>Тип</th><th>Вместимость</th><th>Записей в расписании</th></tr></thead>
+              <tbody id="reportRoomsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'college_schedule_v9_rooms';
+const DAYS = ['', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+const PAIR_TIMES = { 1: '8:30', 2: '10:15', 3: '12:00', 4: '13:45', 5: '15:30', 6: '17:15', 7: '19:00' };
+const MAX_WEEKS = 19;
+
+const DEFAULT_DATA = {
+  groups: [
+    { id: 1, name: 'ИСП 1-2 2023 БО', course: 2, specialty: 'Информационные системы и программирование' },
+    { id: 2, name: 'ИСП-22', course: 2, specialty: 'Информационные системы и программирование' },
+    { id: 3, name: 'ИСП-31', course: 3, specialty: 'Информационные системы и программирование' }
+  ],
+  teachers: [
+    { id: 1, last: 'Дорофеев', first: 'Игорь', middle: 'Николаевич', position: 'Преподаватель', login: 'teacher' },
+    { id: 2, last: 'Косберг', first: 'Александр', middle: 'Дмитриевич', position: 'Преподаватель', login: 'kosberg' },
+    { id: 3, last: 'Серебрякова', first: 'Наталья', middle: 'Александровна', position: 'Преподаватель', login: 'serebr' }
+  ],
+  subjects: [
+    { id: 1, name: 'Время кушать (обед)', hours: 10 },
+    { id: 2, name: 'Технология разработки (прак)', hours: 72 },
+    { id: 3, name: 'Программирование (прак)', hours: 64 },
+    { id: 4, name: 'Программирование (лаб)', hours: 48 },
+    { id: 5, name: 'WEB-дизайн и котики (прак)', hours: 64 },
+    { id: 6, name: 'Сон на лекции (лек)', hours: 36 },
+    { id: 7, name: 'Базы данных и пельмени (прак)', hours: 64 },
+    { id: 8, name: 'Математика для выживания (лек)', hours: 80 },
+    { id: 9, name: 'Бюрократия и документы (прак)', hours: 54 },
+    { id: 10, name: 'Стартап за 5 минут (прак)', hours: 48 },
+    { id: 11, name: 'Стартап за 5 минут (лек)', hours: 32 },
+    { id: 12, name: '1С-магия (прак)', hours: 64 },
+    { id: 13, name: '1С-магия (лаб)', hours: 48 }
+  ],
+  rooms: [
+    { id: 1, number: '105', capacity: 30, type: 'Лекционная' },
+    { id: 2, number: '204', capacity: 25, type: 'Лабораторная' },
+    { id: 3, number: '310', capacity: 30, type: 'Семинарская' },
+    { id: 4, number: '112', capacity: 25, type: 'Компьютерный класс' },
+    { id: 5, number: '208', capacity: 25, type: 'Компьютерный класс' },
+    { id: 6, number: '301', capacity: 25, type: 'Компьютерный класс' },
+    { id: 7, number: '401', capacity: 35, type: 'Лекционная' }
+  ],
+  schedule: [
+    // Неделя 1
+    { id: 1, groupId: 1, teacherId: 1, subjectId: 2, roomId: 1, day: 1, pair: 3, week: '1' },
+    { id: 2, groupId: 1, teacherId: 1, subjectId: 6, roomId: 7, day: 1, pair: 5, week: '1' },
+    { id: 3, groupId: 1, teacherId: 2, subjectId: 10, roomId: 2, day: 2, pair: 3, week: '1' },
+    { id: 4, groupId: 1, teacherId: 3, subjectId: 9, roomId: 3, day: 3, pair: 4, week: '1' },
+    { id: 5, groupId: 1, teacherId: 3, subjectId: 12, roomId: 5, day: 4, pair: 2, week: '1' },
+    { id: 6, groupId: 1, teacherId: 2, subjectId: 5, roomId: 4, day: 5, pair: 3, week: '1' },
+
+    // Неделя 2
+    { id: 7, groupId: 1, teacherId: 2, subjectId: 11, roomId: 3, day: 1, pair: 4, week: '2' },
+    { id: 8, groupId: 1, teacherId: 1, subjectId: 7, roomId: 4, day: 2, pair: 2, week: '2' },
+    { id: 9, groupId: 1, teacherId: 3, subjectId: 9, roomId: 2, day: 2, pair: 5, week: '2' },
+    { id: 10, groupId: 1, teacherId: 2, subjectId: 5, roomId: 5, day: 3, pair: 3, week: '2' },
+    { id: 11, groupId: 1, teacherId: 3, subjectId: 13, roomId: 6, day: 4, pair: 4, week: '2' },
+    { id: 12, groupId: 1, teacherId: 1, subjectId: 2, roomId: 1, day: 5, pair: 2, week: '2' },
+
+    // Неделя 3
+    { id: 13, groupId: 1, teacherId: 1, subjectId: 2, roomId: 4, day: 1, pair: 2, week: '3' },
+    { id: 14, groupId: 1, teacherId: 3, subjectId: 9, roomId: 3, day: 1, pair: 6, week: '3' },
+    { id: 15, groupId: 1, teacherId: 2, subjectId: 10, roomId: 2, day: 2, pair: 4, week: '3' },
+    { id: 16, groupId: 1, teacherId: 2, subjectId: 5, roomId: 5, day: 3, pair: 2, week: '3' },
+    { id: 17, groupId: 1, teacherId: 3, subjectId: 12, roomId: 5, day: 4, pair: 3, week: '3' },
+    { id: 18, groupId: 1, teacherId: 1, subjectId: 6, roomId: 7, day: 5, pair: 4, week: '3' },
+
+    // Неделя 4
+    { id: 19, groupId: 1, teacherId: 2, subjectId: 11, roomId: 3, day: 1, pair: 3, week: '4' },
+    { id: 20, groupId: 1, teacherId: 1, subjectId: 7, roomId: 4, day: 2, pair: 1, week: '4' },
+    { id: 21, groupId: 1, teacherId: 3, subjectId: 13, roomId: 6, day: 2, pair: 6, week: '4' },
+    { id: 22, groupId: 1, teacherId: 3, subjectId: 9, roomId: 2, day: 3, pair: 5, week: '4' },
+    { id: 23, groupId: 1, teacherId: 2, subjectId: 5, roomId: 5, day: 4, pair: 2, week: '4' },
+    { id: 24, groupId: 1, teacherId: 1, subjectId: 2, roomId: 1, day: 5, pair: 3, week: '4' },
+
+    // Неделя 5
+    { id: 25, groupId: 1, teacherId: 1, subjectId: 2, roomId: 1, day: 1, pair: 4, week: '5' },
+    { id: 26, groupId: 1, teacherId: 3, subjectId: 12, roomId: 5, day: 1, pair: 6, week: '5' },
+    { id: 27, groupId: 1, teacherId: 3, subjectId: 9, roomId: 3, day: 2, pair: 3, week: '5' },
+    { id: 28, groupId: 1, teacherId: 2, subjectId: 5, roomId: 4, day: 3, pair: 4, week: '5' },
+    { id: 29, groupId: 1, teacherId: 2, subjectId: 10, roomId: 2, day: 4, pair: 5, week: '5' },
+    { id: 30, groupId: 1, teacherId: 1, subjectId: 6, roomId: 7, day: 5, pair: 2, week: '5' },
+
+    // Нечётные
+    { id: 31, groupId: 1, teacherId: 1, subjectId: 7, roomId: 4, day: 1, pair: 2, week: 'odd' },
+    { id: 32, groupId: 1, teacherId: 2, subjectId: 5, roomId: 5, day: 2, pair: 5, week: 'odd' },
+    { id: 33, groupId: 1, teacherId: 3, subjectId: 12, roomId: 5, day: 3, pair: 3, week: 'odd' },
+    { id: 34, groupId: 1, teacherId: 3, subjectId: 9, roomId: 2, day: 4, pair: 4, week: 'odd' },
+
+    // Чётные
+    { id: 35, groupId: 1, teacherId: 1, subjectId: 2, roomId: 1, day: 1, pair: 3, week: 'even' },
+    { id: 36, groupId: 1, teacherId: 2, subjectId: 11, roomId: 3, day: 2, pair: 4, week: 'even' },
+    { id: 37, groupId: 1, teacherId: 3, subjectId: 13, roomId: 6, day: 3, pair: 6, week: 'even' },
+    { id: 38, groupId: 1, teacherId: 3, subjectId: 9, roomId: 2, day: 4, pair: 7, week: 'even' },
+    { id: 39, groupId: 1, teacherId: 1, subjectId: 6, roomId: 7, day: 5, pair: 5, week: 'even' },
+
+    // Все недели
+    { id: 40, groupId: 1, teacherId: 1, subjectId: 1, roomId: 2, day: 1, pair: 4, week: 'all' },
+    { id: 41, groupId: 1, teacherId: 1, subjectId: 1, roomId: 2, day: 3, pair: 4, week: 'all' },
+    { id: 42, groupId: 1, teacherId: 3, subjectId: 1, roomId: 3, day: 5, pair: 6, week: 'all' },
+    { id: 43, groupId: 1, teacherId: 3, subjectId: 12, roomId: 5, day: 5, pair: 7, week: 'all' },
+    { id: 44, groupId: 1, teacherId: 1, subjectId: 3, roomId: 4, day: 2, pair: 6, week: 'all' },
+    { id: 45, groupId: 1, teacherId: 3, subjectId: 8, roomId: 7, day: 4, pair: 5, week: 'all' },
+
+    // Другие группы
+    { id: 46, groupId: 2, teacherId: 1, subjectId: 7, roomId: 4, day: 1, pair: 1, week: 'odd' },
+    { id: 47, groupId: 2, teacherId: 2, subjectId: 5, roomId: 5, day: 2, pair: 2, week: 'even' },
+    { id: 48, groupId: 3, teacherId: 3, subjectId: 12, roomId: 5, day: 2, pair: 3, week: 'all' },
+    { id: 49, groupId: 3, teacherId: 3, subjectId: 9, roomId: 3, day: 3, pair: 1, week: '1' }
+  ]
+};
+
+let db = loadData();
+let currentUser = null;
+let selectedWeek = 12;
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+function saveData() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {} }
+function nextId(arr) { return arr.length ? Math.max(...arr.map(x => x.id)) + 1 : 1; }
+
+/* WEEK LOGIC */
+function lessonMatchesWeek(row, weekNum) {
+  const w = row.week == null ? 'all' : String(row.week);
+  if (w === 'all') return true;
+  if (w === 'odd') return weekNum % 2 === 1;
+  if (w === 'even') return weekNum % 2 === 0;
+  return parseInt(w) === weekNum;
+}
+function weeksOverlap(spec1, spec2) {
+  const s1 = spec1 == null ? 'all' : String(spec1);
+  const s2 = spec2 == null ? 'all' : String(spec2);
+  if (s1 === s2) return true;
+  if (s1 === 'all' || s2 === 'all') return true;
+  if ((s1 === 'odd' && s2 === 'even') || (s1 === 'even' && s2 === 'odd')) return false;
+  if (s1 === 'odd' && s2 === 'odd') return true;
+  if (s1 === 'even' && s2 === 'even') return true;
+  if (s1 === 'odd' && /^\d+$/.test(s2)) return parseInt(s2) % 2 === 1;
+  if (s2 === 'odd' && /^\d+$/.test(s1)) return parseInt(s1) % 2 === 1;
+  if (s1 === 'even' && /^\d+$/.test(s2)) return parseInt(s2) % 2 === 0;
+  if (s2 === 'even' && /^\d+$/.test(s1)) return parseInt(s1) % 2 === 0;
+  return parseInt(s1) === parseInt(s2);
+}
+function weekBadgeText(w) {
+  if (w == null || w === 'all') return 'Все недели';
+  if (w === 'odd') return 'Нечётные';
+  if (w === 'even') return 'Чётные';
+  return `Неделя ${w}`;
+}
+
+/* AUTH */
+function selectLoginRole(role) {
+  const studentTab = document.getElementById('tabRoleStudent');
+  const teacherTab = document.getElementById('tabRoleTeacher');
+  const loginInput = document.getElementById('loginInput');
+  const passInput = document.getElementById('passwordInput');
+  const hintBox = document.getElementById('loginHintBox');
+
+  studentTab.classList.remove('active');
+  teacherTab.classList.remove('active');
+
+  if (role === 'student') {
+    studentTab.classList.add('active');
+    loginInput.value = 'student';
+    passInput.value = 'student123';
+    hintBox.innerHTML = '<b>Тестовый доступ:</b> студент — <b>student / student123</b>; преподаватель — <b>teacher / teacher123</b>.';
+  } else {
+    teacherTab.classList.add('active');
+    loginInput.value = 'teacher';
+    passInput.value = 'teacher123';
+    hintBox.innerHTML = '<b>Тестовый доступ:</b> студент — <b>student / student123</b>; преподаватель — <b>teacher / teacher123</b>.';
+  }
+}
+
+function doLogin() {
+  const login = document.getElementById('loginInput').value.trim();
+  const pass = document.getElementById('passwordInput').value.trim();
+
+  if (login === 'student' && (pass === 'student123' || pass === '123456')) {
+    let g = db.groups[0];
+    currentUser = {
+      role: 'student',
+      groupId: g ? g.id : 1,
+      name: 'Хромова Дарья Егоровна',
+      subtitle: 'Студент • ИСП 1-2 2023 БО',
+      avatar: 'Х'
+    };
+  } else if (login === 'teacher' && (pass === 'teacher123' || pass === '123456')) {
+    let t = db.teachers.find(x => x.login === 'teacher') || db.teachers[0];
+    currentUser = {
+      role: 'teacher',
+      teacherId: t ? t.id : 1,
+      name: t ? `${t.last} ${t.first} ${t.middle || ''}`.trim() : 'Дорофеев Игорь Николаевич',
+      subtitle: t ? (t.position || 'Преподаватель') : 'Преподаватель',
+      avatar: t ? t.last[0] : 'Д'
+    };
+  } else {
+    alert('Неверный логин или пароль.\n\nСтудент: student / student123\nПреподаватель: teacher / teacher123');
+    return;
+  }
+
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+  applyRoleUI();
+  populateAllSelects();
+  renderAll();
+  switchTab('schedule');
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+}
+
+function applyRoleUI() {
+  const isTeacher = currentUser.role === 'teacher';
+  document.getElementById('userNameDisplay').textContent = currentUser.name;
+  document.getElementById('userRoleDisplay').textContent = currentUser.subtitle;
+  document.getElementById('userAvatar').textContent = currentUser.avatar;
+
+  const pill = document.getElementById('topbarRolePill');
+  pill.textContent = isTeacher ? 'Преподаватель' : 'Студент';
+  pill.className = 'role-pill' + (isTeacher ? '' : ' student');
+
+  document.querySelectorAll('.teacher-only').forEach(el => {
+    el.style.display = isTeacher ? '' : 'none';
+  });
+
+  const studentControls = document.getElementById('studentViewControls');
+  const teacherControls = document.getElementById('etisControlsTeacher');
+  if (isTeacher) {
+    studentControls.style.display = 'none';
+    teacherControls.style.display = 'flex';
+
+    const gSel = document.getElementById('viewGroupSelect');
+    gSel.innerHTML = '<option value="">Все группы</option>' +
+      db.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+    gSel.value = '';
+
+    const tSel = document.getElementById('viewTeacherSelect');
+    tSel.innerHTML = '<option value="">Все преподаватели</option>' +
+      db.teachers.map(t => `<option value="${t.id}">${teacherFullFIO(t.id)}</option>`).join('');
+    tSel.value = String(currentUser.teacherId);
+  } else {
+    studentControls.style.display = 'flex';
+    teacherControls.style.display = 'none';
+    const sel = document.getElementById('studentGroupSelect');
+    sel.innerHTML = db.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+    sel.value = String(currentUser.groupId);
+  }
+}
+
+function getGroup(id) { return db.groups.find(x => x.id === id); }
+function getTeacher(id) { return db.teachers.find(x => x.id === id); }
+function getSubject(id) { return db.subjects.find(x => x.id === id); }
+function getRoom(id) { return db.rooms.find(x => x.id === id); }
+function groupName(id) { const g = getGroup(id); return g ? g.name : '—'; }
+function subjectName(id) { const s = getSubject(id); return s ? s.name : '—'; }
+function roomNumber(id) { const r = getRoom(id); return r ? r.number : '—'; }
+function teacherShort(id) {
+  const t = getTeacher(id);
+  if (!t) return '—';
+  return `${t.last} ${t.first[0]}.${t.middle ? t.middle[0] + '.' : ''}`.trim();
+}
+function teacherFullFIO(id) {
+  const t = getTeacher(id);
+  if (!t) return '—';
+  return `${t.last} ${t.first}${t.middle ? ' ' + t.middle : ''}`.trim();
+}
+function showAlert(containerId, type, text) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = `<div class="alert ${type}"><i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i> ${text}</div>`;
+  setTimeout(() => { if (el.innerHTML.includes(text)) el.innerHTML = ''; }, 6000);
+}
+
+/* WEEK CALENDAR */
+function getWeekDates(weekNum) {
+  const start = new Date(2026, 7, 31 + (weekNum - 1) * 7);
+  const end = new Date(2026, 7, 31 + (weekNum - 1) * 7 + 6);
+  const fmt = d => `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
+  return { start, end, startStr: fmt(start), endStr: fmt(end) };
+}
+
+function renderWeeksStrip() {
+  const strip = document.getElementById('weeksStrip');
+  if (!strip) return;
+  strip.innerHTML = '';
+  for (let w = 1; w <= MAX_WEEKS; w++) {
+    let cls = 'wk-btn';
+    if (w <= 5) cls += ' c1';
+    else if (w <= 11) cls += ' c2';
+    else if (w === 16) cls += ' c3';
+    else cls += ' c4';
+    if (w === selectedWeek) cls += ' active';
+    const btn = document.createElement('button');
+    btn.className = cls;
+    btn.textContent = w;
+    btn.title = `Неделя ${w}`;
+    btn.onclick = () => { selectedWeek = w; renderWeekTimetable(); };
+    strip.appendChild(btn);
+  }
+}
+
+function getCurrentWeekRows() {
+  if (!currentUser) return [];
+  let rows = db.schedule.slice();
+  if (currentUser.role === 'teacher') {
+    const gSel = document.getElementById('viewGroupSelect');
+    const tSel = document.getElementById('viewTeacherSelect');
+    const gid = gSel ? gSel.value : '';
+    const tid = tSel ? tSel.value : '';
+    if (gid && tid) rows = rows.filter(r => r.groupId == gid && r.teacherId == tid);
+    else if (tid) rows = rows.filter(r => r.teacherId == tid);
+    else if (gid) rows = rows.filter(r => r.groupId == gid);
+    else rows = rows.filter(r => r.teacherId === currentUser.teacherId);
+  } else {
+    const sel = document.getElementById('studentGroupSelect');
+    const gid = sel ? sel.value : currentUser.groupId;
+    rows = rows.filter(r => r.groupId == gid);
+  }
+  return rows;
+}
+
+function updateScheduleSubtitle() {
+  const sub = document.getElementById('scheduleSubtitle');
+  if (!sub || !currentUser) return;
+  if (currentUser.role === 'student') {
+    const sel = document.getElementById('studentGroupSelect');
+    const gid = sel ? parseInt(sel.value) : currentUser.groupId;
+    const g = getGroup(gid);
+    sub.textContent = `Группа: ${g ? g.name : '—'} • ${g && g.specialty ? g.specialty : 'Информационные системы и программирование'} • очная форма`;
+  } else {
+    const gSel = document.getElementById('viewGroupSelect');
+    const tSel = document.getElementById('viewTeacherSelect');
+    const g = gSel && gSel.value ? getGroup(parseInt(gSel.value)) : null;
+    const t = tSel && tSel.value ? getTeacher(parseInt(tSel.value)) : null;
+    const parts = [];
+    if (g) parts.push(`Группа: ${g.name}`);
+    if (t) parts.push(`Преподаватель: ${teacherFullFIO(t.id)}`);
+    if (!parts.length) parts.push('Общее расписание');
+    parts.push('очная форма');
+    sub.textContent = parts.join(' • ');
+  }
+}
+
+function renderWeekTimetable() {
+  renderWeeksStrip();
+  updateScheduleSubtitle();
+  const { start, startStr, endStr } = getWeekDates(selectedWeek);
+  document.getElementById('weekRangeLine').textContent =
+    `Неделя ${selectedWeek} • ${startStr} — ${endStr}`;
+
+  const detailed = document.getElementById('chkDetailed') && document.getElementById('chkDetailed').checked;
+  const rowsAll = getCurrentWeekRows().filter(r => lessonMatchesWeek(r, selectedWeek));
+  const container = document.getElementById('daysList');
+  if (!container) return;
+
+  const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+
+  container.innerHTML = [1,2,3,4,5,6].map(day => {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + (day - 1));
+    const dateStr = `${String(d.getDate()).padStart(2,'0')} ${months[d.getMonth()]}`;
+    const isToday = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === todayKey;
+    const rows = rowsAll.filter(r => r.day === day).sort((a,b) => a.pair - b.pair);
+
+    let inner = '';
+    if (!rows.length) {
+      inner = `<div class="day-empty">Пар нет!</div>`;
+    } else {
+      inner = `<table class="pairs-table"><tbody>`;
+      if (detailed) {
+        for (let p = 1; p <= 7; p++) {
+          const r = rows.find(x => x.pair === p);
+          if (r) {
+            inner += renderPairRow(r, p);
+          } else {
+            inner += `<tr>
+              <td class="pair-col">${p} пара<small>${PAIR_TIMES[p]}</small></td>
+              <td class="pair-subject-col" style="color:#94a3b8;">—</td>
+              <td class="pair-teacher-col"></td>
+              <td class="pair-icon-col"></td>
+            </tr>`;
+          }
+        }
+      } else {
+        rows.forEach(r => { inner += renderPairRow(r, r.pair); });
+      }
+      inner += `</tbody></table>`;
+    }
+
+    return `<div class="day-block ${isToday ? 'today-block' : ''}">
+      <div class="day-head">
+        <div class="day-head-left">
+          <span class="day-name">${DAYS[day]}</span>
+          <span class="day-date">${dateStr}</span>
+          ${isToday ? '<span class="day-today-badge">сегодня</span>' : ''}
+        </div>
+      </div>
+      ${inner}
+    </div>`;
+  }).join('');
+}
+
+function renderPairRow(r, pairNum) {
+  const subj = subjectName(r.subjectId);
+  const room = roomNumber(r.roomId);
+  const t = teacherShort(r.teacherId);
+  const grp = currentUser.role !== 'student' ? ` • ${groupName(r.groupId)}` : '';
+  return `<tr>
+    <td class="pair-col">${pairNum} пара<small>${PAIR_TIMES[pairNum]}</small></td>
+    <td class="pair-subject-col">
+      <span class="subject-title">${subj}</span>
+      <div class="room-line">Аудитория ${room}${grp}</div>
+    </td>
+    <td class="pair-teacher-col">${t}</td>
+    <td class="pair-icon-col">
+      <span class="cal-btn" title="В календарь" onclick="alert('Занятие добавлено в календарь (демо)')"><i class="fa-regular fa-calendar-check"></i></span>
+    </td>
+  </tr>`;
+}
+
+/* DASHBOARD */
+function getTodayDayNum() { const d = new Date().getDay(); return d === 0 ? 7 : d; }
+function getTomorrowDayNum() { const d = getTodayDayNum(); return d === 6 ? 7 : (d === 7 ? 1 : d + 1); }
+
+function getCurrentAcademicWeek() {
+  const base = new Date(2026, 7, 31);
+  const now = new Date();
+  const diffDays = Math.floor((now - base) / 86400000);
+  if (diffDays < 0) return 1;
+  const w = Math.floor(diffDays / 7) + 1;
+  return Math.min(MAX_WEEKS, Math.max(1, w));
+}
+
+function getRelevantScheduleForCurrentUser(weekNum) {
+  if (!currentUser) return [];
+  let rows = db.schedule.slice();
+  if (currentUser.role === 'teacher') {
+    rows = rows.filter(s => s.teacherId === currentUser.teacherId);
+  } else {
+    const sel = document.getElementById('studentGroupSelect');
+    const gid = sel ? parseInt(sel.value) : currentUser.groupId;
+    rows = rows.filter(s => s.groupId === gid);
+  }
+  if (weekNum != null) rows = rows.filter(r => lessonMatchesWeek(r, weekNum));
+  return rows;
+}
+
+function renderDayHero(dayNum, containerId, labelId) {
+  const labelEl = document.getElementById(labelId);
+  const box = document.getElementById(containerId);
+  if (!labelEl || !box) return;
+  if (dayNum === 7) {
+    labelEl.textContent = 'Воскресенье';
+    box.innerHTML = '<div class="empty-day">Выходной день — пар нет! 🎉</div>';
+    return;
+  }
+  const curWeek = getCurrentAcademicWeek();
+  labelEl.textContent = `${DAYS[dayNum]} • неделя ${curWeek}`;
+  let rows = getRelevantScheduleForCurrentUser(curWeek).filter(s => s.day === dayNum);
+  rows.sort((a, b) => a.pair - b.pair);
+  if (!rows.length) {
+    box.innerHTML = '<div class="empty-day">Пар нет!</div>';
+    return;
+  }
+  box.innerHTML = rows.map(r => {
+    const meta = currentUser.role === 'student' ? teacherShort(r.teacherId) : `Группа ${groupName(r.groupId)}`;
+    return `<div class="lesson-mini">
+      <div class="lesson-pair">${r.pair} пара<br><small>${PAIR_TIMES[r.pair]}</small></div>
+      <div class="lesson-info">
+        <strong>${subjectName(r.subjectId)}</strong>
+        <span>${meta}</span>
+      </div>
+      <div class="lesson-room">Ауд. ${roomNumber(r.roomId)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderDashboard() {
+  const curWeek = getCurrentAcademicWeek();
+  const relevant = getRelevantScheduleForCurrentUser(curWeek);
+  document.getElementById('kpiGroups').textContent = new Set(relevant.map(s => s.groupId)).size;
+  document.getElementById('kpiTeachers').textContent = new Set(relevant.map(s => s.teacherId)).size;
+  document.getElementById('kpiSubjects').textContent = new Set(relevant.map(s => s.subjectId)).size;
+  document.getElementById('kpiRooms').textContent = new Set(relevant.map(s => s.roomId)).size;
+  document.getElementById('kpiLessons').textContent = relevant.length;
+  renderDayHero(getTodayDayNum(), 'todayBox', 'todayDayLabel');
+  renderDayHero(getTomorrowDayNum(), 'tomorrowBox', 'tomorrowDayLabel');
+}
+
+/* LIST TABLE */
+function renderScheduleList() {
+  const isTeacher = currentUser && currentUser.role === 'teacher';
+  const fg = document.getElementById('filterGroup').value;
+  const ft = document.getElementById('filterTeacher').value;
+  const fd = document.getElementById('filterDay').value;
+
+  let rows = getRelevantScheduleForCurrentUser(null);
+  if (fg && isTeacher) rows = rows.filter(r => r.groupId == fg);
+  if (ft && isTeacher) rows = rows.filter(r => r.teacherId == ft);
+  if (fd) rows = rows.filter(r => r.day == fd);
+
+  rows.sort((a, b) => a.day - b.day || a.pair - b.pair);
+  document.getElementById('scheduleCountLabel').textContent = `Найдено записей: ${rows.length}`;
+  const body = document.getElementById('scheduleBody');
+
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="${isTeacher ? 9 : 8}" style="text-align:center;color:var(--muted);padding:20px;">Записей не найдено</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(r => `
+    <tr>
+      <td><span class="badge badge-week">${weekBadgeText(r.week)}</span></td>
+      <td><span class="badge badge-day">${DAYS[r.day]}</span></td>
+      <td><span class="badge badge-pair">${r.pair}</span></td>
+      <td>${PAIR_TIMES[r.pair]}</td>
+      <td><strong>${groupName(r.groupId)}</strong></td>
+      <td>${subjectName(r.subjectId)}</td>
+      <td>${teacherShort(r.teacherId)}</td>
+      <td><span class="badge badge-room">Ауд. ${roomNumber(r.roomId)}</span></td>
+      ${isTeacher ? `<td><button class="btn btn-danger btn-sm" onclick="deleteLesson(${r.id})"><i class="fa-solid fa-trash"></i> Удалить</button></td>` : ''}
+    </tr>
+  `).join('');
+}
+
+/* ADD / DELETE */
+function addLesson() {
+  if (!currentUser || currentUser.role !== 'teacher') return;
+  const groupId = parseInt(document.getElementById('addGroup').value);
+  const teacherId = parseInt(document.getElementById('addTeacher').value);
+  const subjectId = parseInt(document.getElementById('addSubject').value);
+  const roomId = parseInt(document.getElementById('addRoom').value);
+  const day = parseInt(document.getElementById('addDay').value);
+  const pair = parseInt(document.getElementById('addPair').value);
+  const week = document.getElementById('addWeek').value;
+
+  if (db.schedule.some(s => s.roomId === roomId && s.day === day && s.pair === pair && weeksOverlap(s.week, week))) {
+    showAlert('addAlert', 'error', 'Ошибка: аудитория уже занята в это время (uk_room_slot)');
+    return;
+  }
+  if (db.schedule.some(s => s.teacherId === teacherId && s.day === day && s.pair === pair && weeksOverlap(s.week, week))) {
+    showAlert('addAlert', 'error', 'Ошибка: преподаватель уже занят в это время (uk_teacher_slot)');
+    return;
+  }
+  if (db.schedule.some(s => s.groupId === groupId && s.day === day && s.pair === pair && weeksOverlap(s.week, week))) {
+    showAlert('addAlert', 'error', 'Ошибка: у группы уже есть занятие в это время (uk_group_slot)');
+    return;
+  }
+
+  db.schedule.push({ id: nextId(db.schedule), groupId, teacherId, subjectId, roomId, day, pair, week });
+  saveData();
+  showAlert('addAlert', 'success', `Занятие добавлено (${weekBadgeText(week)})`);
+  renderAll();
+}
+
+function deleteLesson(id) {
+  if (!currentUser || currentUser.role !== 'teacher') return;
+  if (!confirm('Удалить запись из расписания?')) return;
+  db.schedule = db.schedule.filter(s => s.id !== id);
+  saveData();
+  showAlert('scheduleAlert', 'success', 'Запись удалена');
+  renderAll();
+}
+
+/* CRUD */
+function renderGroups() {
+  const body = document.getElementById('groupsBody');
+  if (!body) return;
+  body.innerHTML = db.groups.map(g => `<tr>
+    <td>${g.id}</td><td><strong>${g.name}</strong></td><td>${g.course}</td><td>${g.specialty || '—'}</td>
+    <td>
+      <button class="btn btn-light btn-sm" onclick="editGroup(${g.id})"><i class="fa-solid fa-pen"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="deleteGroup(${g.id})"><i class="fa-solid fa-trash"></i></button>
+    </td>
+  </tr>`).join('');
+}
+function saveGroup() {
+  const name = document.getElementById('gName').value.trim();
+  const course = parseInt(document.getElementById('gCourse').value);
+  const specialty = document.getElementById('gSpecialty').value.trim();
+  if (!name) { showAlert('groupAlert', 'error', 'Введите название группы'); return; }
+  if (!course || course < 1 || course > 4) { showAlert('groupAlert', 'error', 'Курс должен быть от 1 до 4'); return; }
+  if (db.groups.some(g => g.name.toLowerCase() === name.toLowerCase())) {
+    showAlert('groupAlert', 'error', 'Группа с таким названием уже существует (UNIQUE)'); return;
+  }
+  db.groups.push({ id: nextId(db.groups), name, course, specialty });
+  saveData();
+  document.getElementById('gName').value = '';
+  showAlert('groupAlert', 'success', 'Группа добавлена');
+  renderAll();
+}
+function editGroup(id) {
+  const g = getGroup(id); if (!g) return;
+  const newName = prompt('Название группы:', g.name); if (newName === null) return;
+  if (!newName.trim()) return alert('Название не может быть пустым');
+  if (db.groups.some(x => x.id !== id && x.name.toLowerCase() === newName.trim().toLowerCase())) return alert('Ошибка UNIQUE');
+  const newCourse = prompt('Курс (1–4):', g.course); if (newCourse === null) return;
+  const c = parseInt(newCourse); if (!c || c < 1 || c > 4) return alert('Курс 1–4');
+  g.name = newName.trim(); g.course = c; saveData();
+  showAlert('groupAlert', 'success', 'Группа изменена'); renderAll();
+}
+function deleteGroup(id) {
+  if (db.schedule.some(s => s.groupId === id)) { showAlert('groupAlert', 'error', 'Нельзя удалить группу: используется в расписании'); return; }
+  if (!confirm('Удалить группу?')) return;
+  db.groups = db.groups.filter(g => g.id !== id); saveData();
+  showAlert('groupAlert', 'success', 'Группа удалена'); renderAll();
+}
+
+function renderTeachers() {
+  const body = document.getElementById('teachersBody'); if (!body) return;
+  body.innerHTML = db.teachers.map(t => `<tr>
+    <td>${t.id}</td><td><strong>${t.last}</strong></td><td>${t.first}</td><td>${t.middle || '—'}</td>
+    <td>${t.position || '—'}</td><td><span class="badge badge-role">${t.login || '—'}</span></td>
+    <td>
+      <button class="btn btn-light btn-sm" onclick="editTeacher(${t.id})"><i class="fa-solid fa-pen"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.id})"><i class="fa-solid fa-trash"></i></button>
+    </td>
+  </tr>`).join('');
+}
+function saveTeacher() {
+  const last = document.getElementById('tLast').value.trim();
+  const first = document.getElementById('tFirst').value.trim();
+  const middle = document.getElementById('tMiddle').value.trim();
+  const position = document.getElementById('tPosition').value.trim() || 'Преподаватель';
+  const login = document.getElementById('tLogin').value.trim();
+  if (!last || !first) { showAlert('teacherAlert', 'error', 'Фамилия и имя обязательны'); return; }
+  db.teachers.push({ id: nextId(db.teachers), last, first, middle, position, login });
+  saveData();
+  document.getElementById('tLast').value = ''; document.getElementById('tFirst').value = '';
+  document.getElementById('tMiddle').value = ''; document.getElementById('tLogin').value = '';
+  showAlert('teacherAlert', 'success', 'Преподаватель добавлен'); renderAll();
+}
+function editTeacher(id) {
+  const t = getTeacher(id); if (!t) return;
+  const newLast = prompt('Фамилия:', t.last); if (newLast === null) return;
+  const newFirst = prompt('Имя:', t.first); if (newFirst === null) return;
+  const newMiddle = prompt('Отчество:', t.middle || ''); if (newMiddle === null) return;
+  const newPos = prompt('Должность:', t.position || ''); if (newPos === null) return;
+  if (!newLast.trim() || !newFirst.trim()) return alert('Фамилия и имя обязательны');
+  t.last = newLast.trim(); t.first = newFirst.trim(); t.middle = newMiddle.trim(); t.position = newPos.trim();
+  saveData(); showAlert('teacherAlert', 'success', 'Данные изменены'); renderAll();
+}
+function deleteTeacher(id) {
+  if (db.schedule.some(s => s.teacherId === id)) { showAlert('teacherAlert', 'error', 'Нельзя удалить преподавателя: используется в расписании'); return; }
+  if (!confirm('Удалить преподавателя?')) return;
+  db.teachers = db.teachers.filter(t => t.id !== id); saveData();
+  showAlert('teacherAlert', 'success', 'Преподаватель удалён'); renderAll();
+}
+
+function renderSubjects() {
+  const body = document.getElementById('subjectsBody'); if (!body) return;
+  body.innerHTML = db.subjects.map(s => `<tr>
+    <td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.hours}</td>
+    <td>
+      <button class="btn btn-light btn-sm" onclick="editSubject(${s.id})"><i class="fa-solid fa-pen"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="deleteSubject(${s.id})"><i class="fa-solid fa-trash"></i></button>
+    </td>
+  </tr>`).join('');
+}
+function saveSubject() {
+  const name = document.getElementById('sName').value.trim();
+  const hours = parseInt(document.getElementById('sHours').value) || 0;
+  if (!name) { showAlert('subjectAlert', 'error', 'Введите название дисциплины'); return; }
+  db.subjects.push({ id: nextId(db.subjects), name, hours }); saveData();
+  document.getElementById('sName').value = '';
+  showAlert('subjectAlert', 'success', 'Дисциплина добавлена'); renderAll();
+}
+function editSubject(id) {
+  const s = getSubject(id); if (!s) return;
+  const n = prompt('Название дисциплины:', s.name); if (n === null) return;
+  if (!n.trim()) return alert('Название обязательно');
+  const h = prompt('Количество часов:', s.hours); if (h === null) return;
+  s.name = n.trim(); s.hours = parseInt(h) || 0; saveData();
+  showAlert('subjectAlert', 'success', 'Дисциплина изменена'); renderAll();
+}
+function deleteSubject(id) {
+  if (db.schedule.some(s => s.subjectId === id)) { showAlert('subjectAlert', 'error', 'Нельзя удалить дисциплину: используется в расписании'); return; }
+  if (!confirm('Удалить дисциплину?')) return;
+  db.subjects = db.subjects.filter(s => s.id !== id); saveData();
+  showAlert('subjectAlert', 'success', 'Дисциплина удалена'); renderAll();
+}
+
+function renderRooms() {
+  const body = document.getElementById('roomsBody'); if (!body) return;
+  body.innerHTML = db.rooms.map(r => `<tr>
+    <td>${r.id}</td><td><strong>${r.number}</strong></td><td>${r.capacity}</td><td>${r.type || '—'}</td>
+    <td>
+      <button class="btn btn-light btn-sm" onclick="editRoom(${r.id})"><i class="fa-solid fa-pen"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="deleteRoom(${r.id})"><i class="fa-solid fa-trash"></i></button>
+    </td>
+  </tr>`).join('');
+}
+function saveRoom() {
+  const number = document.getElementById('rNumber').value.trim();
+  const capacity = parseInt(document.getElementById('rCapacity').value) || 0;
+  const type = document.getElementById('rType').value;
+  if (!number) { showAlert('roomAlert', 'error', 'Введите номер аудитории'); return; }
+  if (db.rooms.some(r => r.number.toLowerCase() === number.toLowerCase())) {
+    showAlert('roomAlert', 'error', 'Аудитория с таким номером уже существует (UNIQUE)'); return;
+  }
+  db.rooms.push({ id: nextId(db.rooms), number, capacity, type }); saveData();
+  document.getElementById('rNumber').value = '';
+  showAlert('roomAlert', 'success', 'Аудитория добавлена'); renderAll();
+}
+function editRoom(id) {
+  const r = getRoom(id); if (!r) return;
+  const n = prompt('Номер аудитории:', r.number); if (n === null) return;
+  if (!n.trim()) return alert('Номер обязателен');
+  if (db.rooms.some(x => x.id !== id && x.number.toLowerCase() === n.trim().toLowerCase())) return alert('Ошибка UNIQUE');
+  const c = prompt('Вместимость:', r.capacity); if (c === null) return;
+  r.number = n.trim(); r.capacity = parseInt(c) || 0; saveData();
+  showAlert('roomAlert', 'success', 'Аудитория изменена'); renderAll();
+}
+function deleteRoom(id) {
+  if (db.schedule.some(s => s.roomId === id)) { showAlert('roomAlert', 'error', 'Нельзя удалить аудиторию: используется в расписании'); return; }
+  if (!confirm('Удалить аудиторию?')) return;
+  db.rooms = db.rooms.filter(r => r.id !== id); saveData();
+  showAlert('roomAlert', 'success', 'Аудитория удалена'); renderAll();
+}
+
+/* REPORTS */
+function renderReports() {
+  const loadBody = document.getElementById('reportLoadBody');
+  if (loadBody) {
+    const maxLoad = Math.max(1, ...db.teachers.map(t => db.schedule.filter(s => s.teacherId === t.id).length));
+    loadBody.innerHTML = db.teachers.map(t => {
+      const count = db.schedule.filter(s => s.teacherId === t.id).length;
+      const pct = Math.round((count / maxLoad) * 100);
+      return `<tr>
+        <td><strong>${teacherFullFIO(t.id)}</strong></td>
+        <td>${t.position || '—'}</td>
+        <td><span class="badge badge-load">${count}</span></td>
+        <td style="min-width:150px;">
+          <div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#1e3a8a,#d4af37);"></div>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  const crossBody = document.getElementById('reportCrossBody');
+  if (crossBody) {
+    const isTeacher = currentUser && currentUser.role === 'teacher';
+    const groupsToShow = isTeacher
+      ? db.groups.filter(g => db.schedule.some(s => s.teacherId === currentUser.teacherId && s.groupId === g.id))
+      : db.groups;
+    crossBody.innerHTML = groupsToShow.map(g => {
+      let total = 0;
+      const cells = [1,2,3,4,5,6].map(d => {
+        let q = db.schedule.filter(s => s.groupId === g.id && s.day === d && lessonMatchesWeek(s, selectedWeek));
+        if (isTeacher) q = q.filter(s => s.teacherId === currentUser.teacherId);
+        total += q.length;
+        return `<td>${q.length || '—'}</td>`;
+      }).join('');
+      return `<tr><td><strong>${g.name}</strong></td>${cells}<td><strong>${total}</strong></td></tr>`;
+    }).join('');
+  }
+
+  const roomsBody = document.getElementById('reportRoomsBody');
+  if (roomsBody) {
+    roomsBody.innerHTML = db.rooms.map(r => {
+      const count = db.schedule.filter(s => s.roomId === r.id).length;
+      return `<tr>
+        <td><span class="badge badge-room">Аудитория ${r.number}</span></td>
+        <td>${r.type || '—'}</td>
+        <td>${r.capacity} чел.</td>
+        <td><strong>${count}</strong></td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+/* NAV & INIT */
+const TAB_TITLES = {
+  schedule: 'Расписание',
+  dashboard: 'Сегодня / Завтра',
+  add: 'Добавить занятие',
+  groups: 'Учебные группы',
+  teachers: 'Преподаватели',
+  subjects: 'Учебные дисциплины',
+  rooms: 'Аудитории',
+  reports: 'Отчёты'
+};
+
+function switchTab(tab) {
+  ['schedule','dashboard','add','groups','teachers','subjects','rooms','reports'].forEach(t => {
+    const sec = document.getElementById('tab-' + t);
+    if (sec) sec.classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  document.getElementById('pageTitle').textContent = TAB_TITLES[tab] || 'Расписание';
+  if (tab === 'schedule') renderWeekTimetable();
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'reports') renderReports();
+  if (tab === 'groups') renderGroups();
+  if (tab === 'teachers') renderTeachers();
+  if (tab === 'subjects') renderSubjects();
+  if (tab === 'rooms') renderRooms();
+  if (tab === 'add') populateAddSelects();
+}
+
+function populateAllSelects() {
+  const fg = document.getElementById('filterGroup');
+  const fgVal = fg.value;
+  fg.innerHTML = '<option value="">Все группы</option>' +
+    db.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+  fg.value = fgVal;
+
+  const ft = document.getElementById('filterTeacher');
+  const ftVal = ft.value;
+  ft.innerHTML = '<option value="">Все преподаватели</option>' +
+    db.teachers.map(t => `<option value="${t.id}">${teacherFullFIO(t.id)}</option>`).join('');
+  ft.value = ftVal;
+  populateAddSelects();
+}
+
+function populateAddSelects() {
+  const ag = document.getElementById('addGroup');
+  if (ag) ag.innerHTML = db.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+  const at = document.getElementById('addTeacher');
+  if (at) at.innerHTML = db.teachers.map(t => `<option value="${t.id}">${teacherFullFIO(t.id)}</option>`).join('');
+  const asub = document.getElementById('addSubject');
+  if (asub) asub.innerHTML = db.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  const ar = document.getElementById('addRoom');
+  if (ar) ar.innerHTML = db.rooms.map(r => `<option value="${r.id}">Аудитория ${r.number}</option>`).join('');
+}
+
+function renderAll() {
+  populateAllSelects();
+  renderWeekTimetable();
+  renderDashboard();
+  renderScheduleList();
+  renderReports();
+  renderGroups();
+  renderTeachers();
+  renderSubjects();
+  renderRooms();
+}
+
+(function setDate() {
+  const d = new Date();
+  const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  document.getElementById('currentDateDisplay').textContent = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} г.`;
+})();
+</script>
+</body>
+</html>
